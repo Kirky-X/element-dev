@@ -31,7 +31,7 @@ import re
 import shutil
 import sys
 from pathlib import Path
-from typing import Any, Optional
+from typing import TYPE_CHECKING, Any, Optional
 
 # Allow both ``python3 -m scripts.kb.cli`` and direct
 # ``python3 <skill_root>/scripts/kb/cli.py`` invocation by ensuring the
@@ -51,14 +51,15 @@ from scripts.kb.config import (
 )
 from scripts.kb.embed import Embedder
 from scripts.kb.fetch_update import fetch_and_update
-from scripts.kb.indexer import QdrantIndexer
 from scripts.kb.links import update_links
 from scripts.kb.links_auto import auto_link
-from scripts.kb.merge import merge as do_merge
 from scripts.kb.query import query as do_query
 from scripts.kb.reindex import reindex as do_reindex
 from scripts.kb.sidebar_parser import parse_all_sidebars
 from scripts.kb.update_description import update_description
+
+if TYPE_CHECKING:
+    from scripts.kb.indexer import QdrantIndexer
 
 ACTIONS = ("query", "build", "show", "merge", "reindex", "update-description",
            "update-links", "link-auto", "migrate-embed-model",
@@ -77,6 +78,8 @@ def make_embedder(cfg: dict[str, Any]) -> Embedder:
 
 
 def make_indexer(cfg: dict[str, Any]) -> QdrantIndexer:
+    from scripts.kb.indexer import QdrantIndexer
+
     return QdrantIndexer(
         db_path=cfg["db_path"],
         collection=cfg["collection"],
@@ -233,6 +236,8 @@ def _run_build(args: argparse.Namespace) -> Any:
 
 
 def _run_merge(args: argparse.Namespace) -> Any:
+    from scripts.kb.merge import merge as do_merge
+
     cfg = _load_cfg(args.config)
     res = do_merge(args.db_a, args.db_b, args.out, cfg["collection"],
                    dim=cfg.get("embed_dim", 384))

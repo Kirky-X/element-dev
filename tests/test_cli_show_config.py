@@ -38,6 +38,22 @@ class TestConfigPathResolution:
         assert cfg["db_path"] == str((SKILL_ROOT / "data/element-plus.qdrant").resolve())
         assert cfg["sidebars_dir"] == str((SKILL_ROOT / "sidebars").resolve())
 
+    def test_help_imports_without_qdrant(self):
+        """Test startup on an environment without the vector database dependency."""
+        import subprocess
+        code = (
+            "import runpy, sys; "
+            "sys.modules['qdrant_client'] = None; "
+            "sys.argv = [sys.argv[1], '--help']; "
+            "runpy.run_path(sys.argv[0], run_name='__main__')"
+        )
+        r = subprocess.run(
+            [sys.executable, "-c", code, str(ROOT / "scripts/kb/cli.py")],
+            capture_output=True, text=True,
+        )
+        assert r.returncode == 0, r.stderr
+        assert "config" in r.stdout
+
     def test_explicit_config_anchors_to_its_own_dir(self, tmp_path):
         sub = tmp_path / "elsewhere"
         sub.mkdir()

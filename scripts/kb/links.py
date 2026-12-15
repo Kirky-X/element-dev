@@ -13,10 +13,11 @@ bidirectional link requires both endpoints to exist). Self-links are skipped.
 """
 from __future__ import annotations
 
-import hashlib
 import re
 from datetime import datetime, timezone
 from typing import Any
+
+from ._shared import _make_id as _url_to_id
 
 RELATED_HEADING_RE = re.compile(r"^#{1,6}\s+.*(Related Recommendations|Related Documents|Related)", re.IGNORECASE)
 HEADING_RE = re.compile(r"^#{1,6}\s")
@@ -27,10 +28,6 @@ BARE_URL_RE = re.compile(r"""https?://[^\s<>"')\]]+""")
 
 def _now_iso() -> str:
     return datetime.now(timezone.utc).isoformat()
-
-
-def _url_to_id(url: str) -> str:
-    return hashlib.sha1(url.encode("utf-8")).hexdigest()
 
 
 def _extract_related_block(content: str) -> str | None:

@@ -23,6 +23,8 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
+from ._shared import _make_id
+
 # 3 hashes + numbered heading (with optional trailing period) + markdown link.
 # Compared to hap-dev: 3 hashes (not 4) and `[\d.]+\.?` allows trailing period.
 LINE_RE = re.compile(r"^###\s+[\d.]+\.?\s+\[([^\]]+)\]\(([^)]+)\)")
@@ -39,10 +41,6 @@ NO_CONTEXT = ""  # empty string = context not yet fetched
 
 def _now_iso() -> str:
     return datetime.now(timezone.utc).isoformat()
-
-
-def _make_id(url: str) -> str:
-    return hashlib.sha1(url.encode("utf-8")).hexdigest()
 
 
 def _make_content_hash(
